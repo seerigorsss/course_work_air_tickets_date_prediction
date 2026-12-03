@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>Поиск авиабилетов</h1>
+  <p>Сравните предложения авиакомпаний и узнайте, когда выгоднее покупать билет.</p>
+  <form id="search-form" class="search-form" autocomplete="off" novalidate>
+    <div>
+      <label for="origin">Откуда</label>
+      <input id="origin" name="origin" list="places" placeholder="Город или код аэропорта" required>
+    </div>
+    <button type="button" class="swap-btn" id="swap" title="Поменять местами">⇄</button>
+    <div>
+      <label for="destination">Куда</label>
+      <input id="destination" name="destination" list="places" placeholder="Город или код аэропорта" required>
+    </div>
+    <div class="f-date">
+      <label for="date">Дата вылета</label>
+      <input id="date" name="date" type="date" required>
+    </div>
+    <div class="f-pax">
+      <label for="passengers">Пассажиры</label>
+      <select id="passengers" name="passengers">
+        {% for n in range(1, 10) %}<option value="{{ n }}">{{ n }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="f-submit"><button class="btn btn-accent btn-lg" type="submit">Найти</button></div>
+  </form>
+  <datalist id="places"></datalist>
+</section>
+
+<div class="layout-side">
+  <aside class="card filters" id="filters">
+    <h3>Сортировка</h3>
+    <select name="sort" id="sort">
+      <option value="price">Сначала дешёвые</option>
+      <option value="departure">По времени вылета</option>
+      <option value="duration">Сначала быстрые</option>
+    </select>
+    <h3>Пересадки <span class="help-tip" tabindex="0" data-tip="Маршруты с пересадками строятся автоматически: время стыковки — от 1 до 24 часов.">?</span></h3>
+    <label class="check"><input type="radio" name="max_stops" value="0"> Только прямые</label>
+    <label class="check"><input type="radio" name="max_stops" value="1" checked> Не более 1</label>
+    <label class="check"><input type="radio" name="max_stops" value="2"> Не более 2</label>
+    <h3>Класс обслуживания</h3>
+    <select name="class_type" id="class_type">
+      <option value="">Любой (самый дешёвый)</option>
+      <option value="Economy">Эконом</option>
+      <option value="Business">Бизнес</option>
+      <option value="First">Первый</option>
+    </select>
+    <h3>Багаж</h3>
+    <select name="baggage" id="baggage">
+      <option value="">Не важно</option>
+      <option value="true">С багажом</option>
+      <option value="false">Только ручная кладь</option>
+    </select>
+    <h3>Условия возврата</h3>
+    <label class="check"><input type="checkbox" id="refundable"> Только возвратные тарифы</label>
+    <h3>Авиакомпании</h3>
+    <div id="airline-filter" class="small muted">Появятся после поиска</div>
+  </aside>
+
+  <section>
+    <div id="results-head" class="row" style="margin-bottom:12px"></div>
+    <div id="results">
+      <div class="card empty">
+        <div class="big">Укажите маршрут и дату</div>
+        Выберите город из списка или введите код аэропорта (например, SVO), затем нажмите «Найти».
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/advice.js?v={{ v }}"></script>
+<script src="/static/js/search.js?v={{ v }}"></script>
+{% endblock %}

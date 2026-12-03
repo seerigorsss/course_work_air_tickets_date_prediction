@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} — АвиаПрогноз</title>
+  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/style.css?v={{ v }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="container topbar-inner">
+    <a class="brand" href="/" title="{{ app_name }}"><span class="brand-mark">✈</span>АвиаПрогноз</a>
+    <nav class="nav" aria-label="Главное меню">
+      <a href="/">Поиск билетов</a>
+      <a href="/bookings" data-auth="buyer" class="hidden">Мои бронирования</a>
+      <a href="/admin" data-auth="admin" class="hidden">Администрирование</a>
+      <a href="/help">Справка</a>
+    </nav>
+    <div class="userbox" id="userbox"></div>
+  </div>
+</header>
+
+<main class="container">
+{% block content %}{% endblock %}
+</main>
+
+<footer>
+  <div class="container row">
+    <span>АвиаПрогноз — программная система бронирования авиабилетов с анализом цен</span>
+    <span class="spacer"></span>
+    <a href="/help">Справка</a>
+    <a href="/api/docs">Документация API</a>
+  </div>
+</footer>
+<div id="toast-root" aria-live="polite"></div>
+<script src="/static/js/common.js?v={{ v }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

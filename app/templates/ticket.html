@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head no-print">
+  <h1>Электронный билет</h1>
+  <div class="row"><a class="btn btn-ghost" href="javascript:history.back()">← Назад</a><button class="btn" onclick="window.print()">Печать</button></div>
+</div>
+<div id="ticket" data-number="{{ number }}"><div class="spinner"></div></div>
+{% endblock %}
+{% block scripts %}
+<script>
+'use strict';
+(async function () {
+  if (!requireRole('buyer')) return;
+  const root = $('#ticket');
+  let t;
+  try { t = await api(`/api/tickets/${encodeURIComponent(root.dataset.number)}`); } catch (err) {
+    root.innerHTML = `<div class="card notice notice-err">${esc(err.detail)}</div>`; return;
+  }
+  root.innerHTML = `
+  <article class="eticket">
+    <div class="eticket-head"><div><div class="title">Электронный билет · E-ticket</div><strong>${esc(t.airline)}</strong></div>
+      <div class="mono" style="font-size:1.1rem">№ ${esc(t.ticket_number)}</div></div>
+    <div class="eticket-body">
+      <div class="eticket-main">
+        <div class="big-route"><div><div class="code">${esc(t.origin)}</div><div class="muted small">${esc(t.origin_city)}</div></div>
+          <div class="plane">✈</div><div><div class="code">${esc(t.destination)}</div><div class="muted small">${esc(t.destination_city)}</div></div></div>
+        <div class="kv">
+          <div><div class="k">Пассажир</div><div class="v">${esc(t.passenger_name)}</div></div>
+          <div><div class="k">Документ</div><div class="v mono">${esc(t.passport_number)}</div></div>
+          <div><div class="k">Рейс</div><div class="v mono">${esc(t.flight_number)}</div></div>
+          <div><div class="k">Вылет (местное)</div><div class="v">${fmt.date(t.departure)} ${fmt.time(t.departure)}</div></div>
+          <div><div class="k">Прилёт (местное)</div><div class="v">${fmt.date(t.arrival)} ${fmt.time(t.arrival)}</div></div>
+          <div><div class="k">Место</div><div class="v mono">${esc(t.seat_number)}</div></div>
+          <div><div class="k">Класс / тариф</div><div class="v">${fmt.cls(t.class_type)} <span class="mono small">${esc(t.rate_code)}</span></div></div>
+          <div><div class="k">Ручная кладь / багаж</div><div class="v">${t.hand_baggage_kg} кг / ${t.baggage_allowance_kg ? t.baggage_allowance_kg + ' кг' : 'нет'}</div></div>
+          <div><div class="k">Возврат / обмен</div><div class="v">${t.refundable ? 'да' : 'нет'} / ${t.exchangeable ? 'да' : 'нет'}</div></div>
+        </div>
+      </div>
+      <div class="eticket-stub">
+        <div class="kv" style="grid-template-columns:1fr;margin-top:0">
+          <div><div class="k">Итоговая стоимость</div><div class="v" style="font-size:1.3rem">${fmt.money(t.total_price, t.currency)}</div><div class="small muted">включая налоги</div></div>
+          <div><div class="k">Дата оформления</div><div class="v">${fmt.date(t.issue_date)}</div></div>
+          <div><div class="k">Рейс · место</div><div class="v mono" style="font-size:1.4rem">${esc(t.flight_number)} · ${esc(t.seat_number)}</div></div>
+        </div>
+      </div>
+    </div>
+  </article>
+  <p class="small muted no-print" style="margin-top:12px">Билет действителен только при оплаченном бронировании. Регистрация на рейс закрывается за 40 минут до вылета.</p>`;
+})();
+</script>
+{% endblock %}

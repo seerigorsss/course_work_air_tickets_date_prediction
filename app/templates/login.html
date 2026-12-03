@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="max-width:440px;margin:24px auto">
+  <section class="card">
+    <h1>Вход</h1>
+    <div class="method-tabs">
+      <button type="button" class="method-tab active" data-role="buyer">Покупатель</button>
+      <button type="button" class="method-tab" data-role="admin">Администратор</button>
+    </div>
+    <form id="login-form" novalidate>
+      <div class="field" data-for="buyer"><label for="email">E-mail</label><input id="email" name="email" type="email" autocomplete="username"></div>
+      <div class="field hidden" data-for="admin"><label for="login">Логин администратора</label><input id="login" name="login" autocomplete="username"></div>
+      <div class="field"><label for="password">Пароль</label><input id="password" name="password" type="password" autocomplete="current-password"></div>
+      <button class="btn btn-accent btn-lg" style="width:100%" type="submit">Войти</button>
+    </form>
+    <p class="small muted" style="margin-top:14px" data-for="buyer">Нет учётной записи? <a href="/register" id="reg-link">Зарегистрируйтесь</a> — это займёт минуту.
+      Для демонстрации: <span class="mono">demo@example.com</span> / <span class="mono">demo123</span>.</p>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+'use strict';
+let role = qs().get('role') === 'admin' ? 'admin' : 'buyer';
+function setRole(r) {
+  role = r;
+  $$('.method-tab').forEach((t) => t.classList.toggle('active', t.dataset.role === r));
+  $$('[data-for]').forEach((el) => el.classList.toggle('hidden', el.dataset.for !== r));
+}
+$$('.method-tab').forEach((t) => t.addEventListener('click', () => setRole(t.dataset.role)));
+setRole(role);
+const next = qs().get('next');
+if (next) $('#reg-link').href = `/register?next=${encodeURIComponent(next)}`;
+$('#login-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const pwd = $('#password').value;
+  const id = role === 'admin' ? $('#login').value.trim() : $('#email').value.trim();
+  if (!id || !pwd) { toast('Заполните все поля', 'error'); return; }
+  try {
+    const data = role === 'admin'
+      ? await api('/api/auth/admin/login', { method: 'POST', body: { login: id, password: pwd } })
+      : await api('/api/auth/login', { method: 'POST', body: { email: id, password: pwd } });
+    Auth.save(data);
+    const safeNext = next && next.startsWith('/') && !next.startsWith('//') ? next : null;
+    window.location.href = safeNext || (data.role === 'admin' ? '/admin' : '/');
+  } catch (err) { showError(err); }
+});
+</script>
+{% endblock %}

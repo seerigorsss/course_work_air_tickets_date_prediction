@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head"><h1>Мои бронирования</h1><a class="btn btn-accent" href="/">Новый поиск</a></div>
+<section class="card">
+  <form id="filters" class="toolbar">
+    <div class="field"><label for="status">Статус</label>
+      <select id="status" name="status">
+        <option value="">Все</option><option value="pending">Ожидает оплаты</option>
+        <option value="confirmed">Подтверждено</option><option value="cancelled">Отменено</option>
+      </select></div>
+    <div class="field"><label for="date_from">Создано с</label><input type="date" id="date_from" name="date_from"></div>
+    <div class="field"><label for="date_to">по</label><input type="date" id="date_to" name="date_to"></div>
+    <button class="btn" type="submit">Показать</button>
+    <button class="btn btn-ghost" type="reset">Сбросить</button>
+  </form>
+  <div id="list"><div class="spinner"></div></div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+'use strict';
+async function loadList() {
+  const list = $('#list');
+  list.innerHTML = spinner();
+  const query = Object.fromEntries(new FormData($('#filters')).entries());
+  try {
+    const items = await api('/api/bookings', { query });
+    if (!items.length) {
+      list.innerHTML = '<div class="empty"><div class="big">Бронирований не найдено</div>Измените фильтры или найдите билеты на <a href="/">странице поиска</a>.</div>';
+      return;
+    }
+    list.innerHTML = `<div class="table-wrap"><table>
+      <thead><tr><th>PNR</th><th>Создано</th><th>Маршрут</th><th>Вылет</th><th class="num">Пасс.</th><th class="num">Сумма</th><th>Статус</th><th>Оплата</th></tr></thead>
+      <tbody>${items.map((b) => `<tr>
+        <td><a class="mono" href="/bookings/${esc(b.booking_code)}"><strong>${esc(b.booking_code)}</strong></a></td>
+        <td class="nowrap">${fmt.moment(b.booking_datetime)}</td>
+        <td class="mono">${esc(b.route)}</td>
+        <td class="nowrap">${b.first_departure ? fmt.date(b.first_departure) + ' ' + fmt.time(b.first_departure) : '—'}</td>
+        <td class="num">${b.passengers || '—'}</td>
+        <td class="num">${fmt.money(b.total_amount_rub)}</td>
+        <td>${badge(b.status, b.status_title)}</td>
+        <td>${b.payment_status ? badge(b.payment_status) : '—'}</td></tr>`).join('')}</tbody></table></div>`;
+  } catch (err) { list.innerHTML = `<div class="notice notice-err">${esc(err.detail)}</div>`; }
+}
+if (requireRole('buyer')) {
+  $('#filters').addEventListener('submit', (e) => { e.preventDefault(); loadList(); });
+  $('#filters').addEventListener('reset', () => setTimeout(loadList, 0));
+  loadList();
+}
+</script>
+{% endblock %}

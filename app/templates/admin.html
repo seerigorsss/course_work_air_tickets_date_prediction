@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head"><h1>Панель администратора</h1><span class="muted small" id="admin-name"></span></div>
+<div class="layout-side">
+  <nav class="admin-tabs" id="admin-tabs" aria-label="Разделы панели">
+    <button data-view="overview" class="active">Обзор</button>
+    <div class="sep">Справочники</div>
+    <button data-view="aircompanies">Авиакомпании</button>
+    <button data-view="airports">Аэропорты</button>
+    <button data-view="aircraft">Воздушные суда</button>
+    <button data-view="rates">Тарифные планы</button>
+    <div class="sep">Расписание</div>
+    <button data-view="flights">Рейсы</button>
+    <div class="sep">Сбор данных</div>
+    <button data-view="parser">Парсер цен</button>
+    <button data-view="logs">Журнал парсера</button>
+    <div class="sep">Обслуживание</div>
+    <button data-view="backups">Резервные копии</button>
+    <button data-view="reports">Отчёты</button>
+  </nav>
+  <section id="panel"><div class="spinner"></div></section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/admin.js?v={{ v }}"></script>{% endblock %}

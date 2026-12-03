@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="max-width:640px;margin:24px auto">
+  <section class="card">
+    <h1>Регистрация покупателя</h1>
+    <p class="muted">После регистрации вы сможете бронировать и оплачивать билеты, а также просматривать историю заказов.</p>
+    <form id="reg-form" novalidate>
+      <div class="grid grid-2">
+        <div class="field"><label for="email">E-mail (логин)</label><input id="email" name="email" type="email" required autocomplete="email"></div>
+        <div class="field"><label for="password">Пароль</label><input id="password" name="password" type="password" minlength="6" required autocomplete="new-password">
+          <div class="hint">Не менее 6 символов</div></div>
+        <div class="field"><label for="last_name">Фамилия</label><input id="last_name" name="last_name" required></div>
+        <div class="field"><label for="first_name">Имя</label><input id="first_name" name="first_name" required></div>
+        <div class="field"><label for="date_of_birth">Дата рождения</label><input id="date_of_birth" name="date_of_birth" type="date" required></div>
+        <div class="field"><label for="nationality">Гражданство <span class="help-tip" tabindex="0" data-tip="Двухбуквенный код страны по ISO 3166-1, например RU">?</span></label>
+          <input id="nationality" name="nationality" value="RU" maxlength="2" required></div>
+        <div class="field"><label for="phone">Телефон</label><input id="phone" name="phone" placeholder="+7 900 123-45-67"></div>
+      </div>
+      <button class="btn btn-accent btn-lg" type="submit">Зарегистрироваться</button>
+      <span class="muted small" style="margin-left:10px">Уже есть учётная запись? <a href="/login">Войти</a></span>
+    </form>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+'use strict';
+$('#date_of_birth').max = new Date().toISOString().slice(0, 10);
+$('#reg-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const body = Object.fromEntries(new FormData(e.target).entries());
+  if (!body.phone) delete body.phone;
+  let bad = false;
+  $$('input[required]', e.target).forEach((el) => { const b = !el.value.trim(); el.classList.toggle('invalid', b); bad = bad || b; });
+  if (bad) { toast('Заполните обязательные поля', 'error'); return; }
+  try {
+    const data = await api('/api/auth/register', { method: 'POST', body });
+    Auth.save(data);
+    toast('Регистрация завершена', 'success');
+    const next = qs().get('next');
+    window.location.href = next && next.startsWith('/') && !next.startsWith('//') ? next : '/';
+  } catch (err) { showError(err); }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>Оформление бронирования</h1>
+  <a class="btn btn-ghost" href="javascript:history.back()">← Назад</a>
+</div>
+<div id="book-root"><div class="spinner"></div></div>
+<template id="pax-template">
+  <div class="card pax-card">
+    <div class="card-head"><h3>Пассажир <span class="pax-no"></span></h3>
+      <span class="muted small">Данные вносятся в электронный билет</span></div>
+    <div class="grid grid-3">
+      <div class="field"><label>Фамилия</label><input name="last_name" required maxlength="100" placeholder="Как в паспорте"></div>
+      <div class="field"><label>Имя</label><input name="first_name" required maxlength="100"></div>
+      <div class="field"><label>Дата рождения</label><input name="date_of_birth" type="date" required></div>
+      <div class="field"><label>Гражданство</label>
+        <select name="nationality">
+          <option value="RU">Россия (RU)</option><option value="BY">Беларусь (BY)</option><option value="KZ">Казахстан (KZ)</option>
+          <option value="AM">Армения (AM)</option><option value="UZ">Узбекистан (UZ)</option><option value="KG">Киргизия (KG)</option>
+          <option value="TR">Турция (TR)</option><option value="DE">Германия (DE)</option><option value="CN">Китай (CN)</option>
+          <option value="AE">ОАЭ (AE)</option><option value="US">США (US)</option>
+        </select></div>
+      <div class="field"><label>Серия и номер паспорта</label><input name="passport_number" required maxlength="25" placeholder="4506 123456">
+        <div class="hint">Для граждан РФ — 10 цифр (или 9 для загранпаспорта)</div></div>
+      <div class="field"><label>Телефон (необязательно)</label><input name="phone" maxlength="20" placeholder="+7 900 123-45-67"></div>
+    </div>
+  </div>
+</template>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/seatmap.js?v={{ v }}"></script>
+<script src="/static/js/book.js?v={{ v }}"></script>
+{% endblock %}

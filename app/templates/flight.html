@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+<div id="flight" data-id="{{ flight_id }}"><div class="spinner"></div></div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/seatmap.js?v={{ v }}"></script>
+<script src="/static/js/advice.js?v={{ v }}"></script>
+<script>
+'use strict';
+(async function () {
+  const root = $('#flight');
+  const id = root.dataset.id;
+  let d;
+  try { d = await api(`/api/flights/${id}`); } catch (err) {
+    root.innerHTML = `<div class="card notice notice-err">${esc(err.detail)}</div>`; return;
+  }
+  document.title = `Рейс ${d.flight_number} — АвиаПрогноз`;
+  root.innerHTML = `
+    <div class="page-head"><div><div class="muted small">${esc(d.airline.name)}</div>
+      <h1><span class="mono">${esc(d.flight_number)}</span> · ${esc(d.origin.city)} → ${esc(d.destination.city)}</h1></div>
+      <a class="btn btn-ghost" href="javascript:history.back()">← Назад к результатам</a></div>
+    <div class="card">${flightSummary(d)}
+      <div class="kv">
+        <div><div class="k">Авиакомпания</div><div class="v">${esc(d.airline.name)} (${esc(d.airline.iata_code)})</div></div>
+        <div><div class="k">Воздушное судно</div><div class="v">${esc(d.aircraft.model)}</div><div class="small muted">борт ${esc(d.tail_number)}, ${d.aircraft.total_capacity} мест</div></div>
+        <div><div class="k">Свободных мест</div><div class="v">${d.available_seats === 0 ? '<span class="badge badge-cancelled">Мест нет</span>' : d.available_seats}</div></div>
+      </div>
+      <p class="small muted" style="margin-top:12px">Время вылета и прилёта указано местное для каждого аэропорта.</p>
+    </div>
+    <div class="card"><div class="card-head"><h2>Тарифные планы</h2>
+      <span class="muted small">Итоговая стоимость включает налоги ${helpTip('Итоговая стоимость = базовая стоимость × (1 + ставка налога / 100). Для тарифов в иностранной валюте указан ориентировочный эквивалент в рублях.')}</span></div>
+      <div id="fares"></div>
+      <div class="row" style="margin-top:14px"><span class="spacer"></span>
+        <label for="pax" style="margin:0">Пассажиров</label><select id="pax" style="width:80px">${[1,2,3,4,5,6,7,8,9].map((n) => `<option>${n}</option>`).join('')}</select>
+        <button class="btn btn-ghost" id="advice" type="button" title="Статистика цен этого рейса и совет: покупать сейчас или подождать">Когда лучше купить?</button>
+        <button class="btn btn-accent" id="book" ${d.available_seats === 0 ? 'disabled' : ''}>Забронировать</button></div>
+    </div>
+    <div class="card"><h2>Схема салона</h2><div id="seats"></div></div>`;
+  let fareId = d.fares.length ? d.fares[0].ticket_rate_id : null;
+  renderFares($('#fares'), d.fares, fareId, (v) => { fareId = v; $$('.fare').forEach((f) => f.classList.toggle('active', f.querySelector('input').checked)); }, 'fare');
+  renderSeatMap($('#seats'), d.seatmap, { readonly: true });
+  // анализ цен показывается для выбранного тарифа
+  $('#advice').addEventListener('click', () => openPriceAdvice([{ flight_id: d.flight_id, fare_id: fareId, label: d.flight_number }]));
+  if (qs().get('advice') === '1') $('#advice').click();
+  $('#book').addEventListener('click', () => {
+    window.location.href = `/book?flights=${d.flight_id}&fares=${fareId}&pax=${$('#pax').value}`;
+  });
+})();
+</script>
+{% endblock %}
